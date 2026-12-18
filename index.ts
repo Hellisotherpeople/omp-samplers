@@ -265,7 +265,7 @@ const CATALOG: SamplerDef[] = [
 	{
 		id: "p_less",
 		label: "p_less — collision-prob gate (custom)",
-		blurb: "Keep p ≥ Σpᵢ^q. Higher exponent → wider/more creative.",
+		blurb: "Keep p ≥ Σpᵢ^q (unnorm: higher q → wider; Rényi norm: higher q → tighter). Requires q > 1.",
 		knobs: [
 			{
 				key: "p_less_exponent",
@@ -273,7 +273,7 @@ const CATALOG: SamplerDef[] = [
 				kind: "float",
 				def: 2.0,
 				presets: [1.5, 2, 3, 4],
-				min: 0.1,
+				min: 1.01,
 				max: 20,
 			},
 			{
@@ -445,8 +445,17 @@ interface Preset {
 
 const PRESETS: Preset[] = [
 	{
-		name: "hill-creative (default)",
-		blurb: "dry → hill → xtc → temperature @ temp 10, hill q=3",
+		name: "min-p-balanced (default)",
+		blurb: "Stock llama.cpp safe default: dry → min_p → temperature @ temp 1.0, min_p 0.05",
+		chain: ["dry", "min_p", "temperature"],
+		params: {
+			temperature: 1.0,
+			min_p: 0.05,
+		},
+	},
+	{
+		name: "hill-creative (custom build)",
+		blurb: "Requires custom llama.cpp hill sampler: dry → hill → xtc → temperature @ temp 10, hill q=3",
 		chain: ["dry", "hill", "xtc", "temperature"],
 		params: {
 			temperature: 10.0,
@@ -666,12 +675,11 @@ function refreshStatus(ctx: ExtensionContext): void {
 
 function looksLikeLlama(ctx: ExtensionContext): boolean {
 	const p = (ctx.model?.provider ?? "").toLowerCase();
-	const id = (ctx.model?.id ?? "").toLowerCase();
 	return (
 		p.includes("llama") ||
 		p.includes("local") ||
-		id.includes("qwen") ||
-		id.includes("neo")
+		p.includes("lm-studio") ||
+		p.includes("vllm")
 	);
 }
 
