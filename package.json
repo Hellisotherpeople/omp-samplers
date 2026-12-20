@@ -10,7 +10,7 @@
   "bugs": {
     "url": "https://github.com/Hellisotherpeople/omp-samplers/issues"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "test": "bun test"
